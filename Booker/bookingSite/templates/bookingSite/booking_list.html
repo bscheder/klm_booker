@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>KLM Bookings</title>
+  <link rel="stylesheet" href="{% static 'bookingSite/booking.css' %}" />
+</head>
+<body>
+  <h1>Bookings</h1>
+
+  {% if filter_type %}
+  <p class="filter-info">
+    Filtered by <strong>{{ filter_type }}</strong>: <span>{{ filter_value }}</span>
+  </p>
+  {% endif %}
+
+  {% if bookings %}
+  <table>
+    <thead>
+      <tr>
+        <th>Pax Name</th>
+        <th>Departure</th>
+        <th>Arrival</th>
+        <th>Departure Time</th>
+        <th>Itinerary</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for booking in bookings %}
+      <tr>
+        <td>{{ booking.pax_name }}</td>
+        <td>{{ booking.departure }}</td>
+        <td>{{ booking.arrival }}</td>
+        <td>{{ booking.departure_time }}</td>
+        <td>{{ booking.itinerary|join:" → " }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty-state">No bookings found.</p>
+  {% endif %}
+</body>
+</html>

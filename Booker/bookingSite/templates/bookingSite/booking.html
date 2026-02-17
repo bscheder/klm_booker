@@ -1,0 +1,192 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>KLM Flight Booking</title>
+  <link rel="stylesheet" href="{% static 'bookingSite/booking.css' %}" />
+</head>
+<body>
+  <h1>Book a Flight</h1>
+
+  <form id="booking-form">
+    {% csrf_token %}
+
+    <div class="form-group">
+      <label for="pax-name">Pax Name</label>
+      <input type="text" id="pax-name" placeholder="Enter passenger name" required />
+    </div>
+
+    <div class="form-group">
+      <label for="departure">Departure</label>
+      <select id="departure" required>
+        <option value="">-- Select departure --</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="arrival">Arrival</label>
+      <select id="arrival" required disabled>
+        <option value="">-- Select departure first --</option>
+      </select>
+    </div>
+
+    <button type="submit">Book Flight</button>
+  </form>
+
+  <div id="message"></div>
+
+  <div id="departure-time-section">
+    <p>Departure Time: <span id="departure-time-value"></span></p>
+  </div>
+
+  <div id="itinerary-section">
+    <h2>Itinerary</h2>
+    <div class="itinerary-stops" id="itinerary-stops"></div>
+  </div>
+
+  <script>
+    let allFlights = [];
+    let selectedFlightId = null;
+
+    function getCsrfToken() {
+      return document.querySelector('[name=csrfmiddlewaretoken]').value;
+    }
+
+    async function loadFlights() {
+      const res = await fetch('/api/flights/');
+      allFlights = await res.json();
+
+      const codes = [...new Set(allFlights.map(f => f.departure_code))].sort();
+      const select = document.getElementById('departure');
+      codes.forEach(code => {
+        const opt = document.createElement('option');
+        opt.value = code;
+        opt.textContent = code;
+        select.appendChild(opt);
+      });
+    }
+
+    function onDepartureChange() {
+      const departureCode = document.getElementById('departure').value;
+      const arrivalSelect = document.getElementById('arrival');
+
+      arrivalSelect.innerHTML = '<option value="">-- Select arrival --</option>';
+      arrivalSelect.disabled = true;
+      document.getElementById('departure-time-section').style.display = 'none';
+      document.getElementById('itinerary-section').style.display = 'none';
+      selectedFlightId = null;
+
+      if (!departureCode) return;
+
+      const matchingFlights = allFlights.filter(f => f.departure_code === departureCode);
+      const arrivals = new Set();
+      matchingFlights.forEach(f => f.itinerary.slice(1).forEach(code => arrivals.add(code)));
+
+      [...arrivals].sort().forEach(code => {
+        const opt = document.createElement('option');
+        opt.value = code;
+        opt.textContent = code;
+        arrivalSelect.appendChild(opt);
+      });
+      arrivalSelect.disabled = false;
+    }
+
+    function onArrivalChange() {
+      const departureCode = document.getElementById('departure').value;
+      const arrivalCode = document.getElementById('arrival').value;
+
+      document.getElementById('departure-time-section').style.display = 'none';
+      document.getElementById('itinerary-section').style.display = 'none';
+      selectedFlightId = null;
+
+      if (!departureCode || !arrivalCode) return;
+
+      const flight = allFlights.find(
+        f => f.departure_code === departureCode && f.itinerary.includes(arrivalCode)
+      );
+      if (!flight) return;
+
+      selectedFlightId = flight.id;
+
+      const dt = flight.departure_time
+        ? new Date(flight.departure_time).toLocaleString('en-GB', {
+            day: '2-digit', month: 'short', year: 'numeric',
+            hour: '2-digit', minute: '2-digit'
+          })
+        : 'N/A';
+      document.getElementById('departure-time-value').textContent = dt;
+      document.getElementById('departure-time-section').style.display = 'block';
+
+      renderItinerary(flight.itinerary);
+    }
+
+    function renderItinerary(stops) {
+      const container = document.getElementById('itinerary-stops');
+      container.innerHTML = '';
+      stops.forEach((stop, i) => {
+        const span = document.createElement('span');
+        span.className = 'stop';
+        span.textContent = stop;
+        container.appendChild(span);
+        if (i < stops.length - 1) {
+          const arrow = document.createElement('span');
+          arrow.className = 'arrow';
+          arrow.textContent = '→';
+          container.appendChild(arrow);
+        }
+      });
+      document.getElementById('itinerary-section').style.display = 'block';
+    }
+
+    async function onSubmit(e) {
+      e.preventDefault();
+      const paxName = document.getElementById('pax-name').value.trim();
+
+      if (!paxName || !selectedFlightId) {
+        showMessage('Please fill in all fields.', 'error');
+        return;
+      }
+
+      const res = await fetch('/api/bookings/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCsrfToken(),
+        },
+        body: JSON.stringify({
+          pax_name: paxName,
+          fligth: selectedFlightId,
+          arrival: document.getElementById('arrival').value,
+        }),
+      });
+
+      if (res.ok) {
+        showMessage('Booking confirmed!', 'success');
+        document.getElementById('booking-form').reset();
+        document.getElementById('arrival').disabled = true;
+        document.getElementById('arrival').innerHTML = '<option value="">-- Select departure first --</option>';
+        document.getElementById('departure-time-section').style.display = 'none';
+        document.getElementById('itinerary-section').style.display = 'none';
+        selectedFlightId = null;
+      } else {
+        const err = await res.json();
+        showMessage('Error: ' + JSON.stringify(err), 'error');
+      }
+    }
+
+    function showMessage(text, type) {
+      const el = document.getElementById('message');
+      el.textContent = text;
+      el.className = type;
+      el.style.display = 'block';
+    }
+
+    document.getElementById('departure').addEventListener('change', onDepartureChange);
+    document.getElementById('arrival').addEventListener('change', onArrivalChange);
+    document.getElementById('booking-form').addEventListener('submit', onSubmit);
+
+    loadFlights();
+  </script>
+</body>
+</html>

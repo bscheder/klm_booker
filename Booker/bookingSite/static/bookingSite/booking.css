@@ -1,0 +1,176 @@
+body {
+  font-family: Arial, sans-serif;
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 0 20px;
+  background: #f5f5f5;
+}
+
+h1 {
+  color: #003082;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 8px;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+select:disabled {
+  background: #eee;
+}
+
+button {
+  background: #003082;
+  color: white;
+  padding: 10px 24px;
+  border: none;
+  border-radius: 4px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #00214f;
+}
+
+#departure-time-section {
+  margin-top: 20px;
+  padding: 12px 16px;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+  display: none;
+}
+
+#departure-time-section p {
+  margin: 0;
+  font-size: 14px;
+  color: #333;
+}
+
+#departure-time-section span {
+  font-weight: bold;
+  color: #003082;
+}
+
+#itinerary-section {
+  margin-top: 30px;
+  padding: 16px;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+  display: none;
+}
+
+#itinerary-section h2 {
+  margin-top: 0;
+  color: #003082;
+  font-size: 16px;
+}
+
+.itinerary-stops {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.stop {
+  background: #003082;
+  color: white;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.arrow {
+  color: #666;
+  font-size: 18px;
+}
+
+.filter-info {
+  font-size: 14px;
+  color: #333;
+  margin-bottom: 16px;
+}
+
+.filter-info strong {
+  color: #003082;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid #ddd;
+}
+
+thead {
+  background: #003082;
+  color: white;
+}
+
+th {
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+td {
+  padding: 10px 14px;
+  font-size: 14px;
+  border-bottom: 1px solid #eee;
+  color: #333;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tbody tr:hover {
+  background: #f0f4ff;
+}
+
+.empty-state {
+  color: #666;
+  font-size: 14px;
+}
+
+#message {
+  margin-top: 16px;
+  padding: 10px;
+  border-radius: 4px;
+  display: none;
+}
+
+#message.success {
+  background: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+#message.error {
+  background: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
